@@ -1,0 +1,154 @@
+
+<style>
+  :root { --q-total: 20; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  #quiz-wrap { padding: 1.5rem 0; }
+  #progress-bar-bg { height: 6px; background: var(--color-border-tertiary); border-radius: 3px; margin-bottom: 1.5rem; }
+  #progress-bar { height: 6px; background: #7F77DD; border-radius: 3px; transition: width 0.4s ease; }
+  #q-counter { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 0.5rem; }
+  #q-text { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1.25rem; line-height: 1.5; }
+  .opt-btn { display: block; width: 100%; text-align: left; padding: 12px 16px; margin-bottom: 10px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 15px; color: var(--color-text-primary); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .opt-btn:hover:not(:disabled) { background: var(--color-background-secondary); border-color: #7F77DD; }
+  .opt-btn.correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+  .opt-btn.wrong { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+  .opt-btn.reveal { background: #EAF3DE; border-color: #639922; color: #27500A; }
+  .opt-btn:disabled { cursor: default; }
+  #feedback { min-height: 28px; font-size: 14px; margin-bottom: 1rem; color: var(--color-text-secondary); }
+  #next-btn { padding: 10px 24px; background: #7F77DD; color: #fff; border: none; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; display: none; }
+  #next-btn:hover { background: #534AB7; }
+  #result-screen { display: none; text-align: center; padding: 2rem 0; }
+  #score-circle { width: 110px; height: 110px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
+  #score-num { font-size: 28px; font-weight: 500; color: #534AB7; }
+  #result-msg { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+  #result-sub { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  #restart-btn { padding: 10px 28px; background: #7F77DD; color: #fff; border: none; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; }
+  #restart-btn:hover { background: #534AB7; }
+  #quiz-title { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+  #quiz-subtitle { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 20px; margin-bottom: 1rem; background: #EEEDFE; color: #534AB7; font-weight: 500; }
+</style>
+
+<div id="quiz-wrap">
+  <h2 class="sr-only">Тест по английска граматика: Comparatives and Superlatives</h2>
+  <div id="quiz-screen">
+    <div class="badge">Comparatives &amp; Superlatives</div>
+    <div id="quiz-title">Английска граматика</div>
+    <div id="quiz-subtitle">20 въпроса · изберете верния отговор</div>
+    <div id="progress-bar-bg"><div id="progress-bar" style="width:5%"></div></div>
+    <div id="q-counter">Въпрос 1 от 20</div>
+    <div id="q-text"></div>
+    <div id="options"></div>
+    <div id="feedback"></div>
+    <button id="next-btn" onclick="nextQ()">Следващ въпрос →</button>
+  </div>
+  <div id="result-screen">
+    <div class="badge">Резултат</div>
+    <div id="score-circle"><span id="score-num"></span></div>
+    <div id="result-msg"></div>
+    <div id="result-sub"></div>
+    <button id="restart-btn" onclick="restartQuiz()">Опитай отново</button>
+  </div>
+</div>
+
+<script>
+const allQuestions = [
+  { q: "My bag is ___ than yours.", opts: ["more heavy","heavier","heaviest","most heavy"], ans: 1 },
+  { q: "This is ___ movie I've ever seen.", opts: ["the most boring","the boringest","more boring","boringer"], ans: 0 },
+  { q: "She runs ___ than her brother.", opts: ["more fast","fastest","faster","most fast"], ans: 2 },
+  { q: "Today is ___ day of the year.", opts: ["the most hot","hotter","the hottest","more hot"], ans: 2 },
+  { q: "He is ___ student in the class.", opts: ["more intelligent","the most intelligent","most intelligent","intelligenter"], ans: 1 },
+  { q: "This road is ___ than the other one.", opts: ["most dangerous","the most dangerous","more dangerous","dangerouserr"], ans: 2 },
+  { q: "My cat is ___ than your dog.", opts: ["more small","the smallest","smaller","most small"], ans: 2 },
+  { q: "This exercise is ___ than the last one.", opts: ["difficulter","most difficult","the most difficult","more difficult"], ans: 3 },
+  { q: "January is ___ month in the UK.", opts: ["the coldest","more cold","colder","most cold"], ans: 0 },
+  { q: "I feel ___ today than yesterday.", opts: ["gooder","weller","more good","better"], ans: 3 },
+  { q: "This is ___ car in the showroom.", opts: ["the most expensive","more expensive","expensiver","most expensive"], ans: 0 },
+  { q: "He arrived ___ than I expected.", opts: ["more early","most early","earlier","the earliest"], ans: 2 },
+  { q: "That building is ___ in the city.", opts: ["more tall","the tallest","taller","most tall"], ans: 1 },
+  { q: "The weather is ___ in summer than in spring.", opts: ["hot","the hottest","most hot","hotter"], ans: 3 },
+  { q: "She speaks English ___ than her sister.", opts: ["more fluently","most fluently","fluentlier","fluenter"], ans: 0 },
+  { q: "This test is ___ than the previous one.", opts: ["the hardest","more hard","harder","most hard"], ans: 2 },
+  { q: "It was ___ mistake I've ever made.", opts: ["the worse","the worst","more bad","worst"], ans: 1 },
+  { q: "He is ___ person I know.", opts: ["more funny","the funniest","funnier","most funny"], ans: 1 },
+  { q: "Your idea is ___ than mine.", opts: ["more creative","creativer","most creative","creativest"], ans: 0 },
+  { q: "This lake is ___ in Europe.", opts: ["more deep","the deepest","deeper","most deep"], ans: 1 }
+];
+
+let current = 0, score = 0, answered = false;
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+const questions = shuffle(allQuestions);
+
+function renderQ() {
+  const q = questions[current];
+  document.getElementById('q-counter').textContent = `Въпрос ${current+1} от 20`;
+  document.getElementById('progress-bar').style.width = ((current+1)/20*100) + '%';
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = o;
+    b.onclick = () => selectAnswer(i, b);
+    opts.appendChild(b);
+  });
+}
+
+function selectAnswer(i, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (i === q.ans) {
+    btn.classList.add('correct');
+    document.getElementById('feedback').textContent = '✓ Правилно!';
+    document.getElementById('feedback').style.color = '#3B6D11';
+    score++;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.ans].classList.add('reveal');
+    document.getElementById('feedback').textContent = '✗ Правилният отговор е: ' + q.opts[q.ans];
+    document.getElementById('feedback').style.color = '#A32D2D';
+  }
+  document.getElementById('next-btn').style.display = 'inline-block';
+  if (current === 19) document.getElementById('next-btn').textContent = 'Виж резултата →';
+}
+
+function nextQ() {
+  current++;
+  if (current >= 20) { showResult(); return; }
+  renderQ();
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const r = document.getElementById('result-screen');
+  r.style.display = 'block';
+  document.getElementById('score-num').textContent = score + '/20';
+  let msg, sub;
+  if (score >= 18) { msg = 'Отлично! Перфектен резултат!'; sub = 'Владееш отлично comparatives и superlatives.'; }
+  else if (score >= 14) { msg = 'Много добре!'; sub = 'Имаш солидни познания. Продължавай да практикуваш!'; }
+  else if (score >= 10) { msg = 'Добре!'; sub = 'Основите са наясно, но има какво да доучиш.'; }
+  else { msg = 'Продължавай да учиш!'; sub = 'Прегледай правилата за comparatives и superlatives и опитай отново.'; }
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-sub').textContent = sub;
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQ();
+}
+
+renderQ();
+</script>
